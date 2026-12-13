@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>과목잇다 AI</title>
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --panel:#ffffff;
+      --line:#e7ebf2;
+      --text:#111827;
+      --muted:#6b7280;
+      --primary:#3457e5;
+      --primary-soft:#eef2ff;
+      --green:#0f9f6e;
+      --green-soft:#ecfdf5;
+      --orange:#d97706;
+      --orange-soft:#fff7ed;
+      --red:#dc2626;
+      --red-soft:#fef2f2;
+      --shadow:0 18px 45px rgba(25, 35, 60, .08);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Pretendard, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:linear-gradient(180deg,#fbfcff 0%,var(--bg) 100%);
+      color:var(--text);
+    }
+    button,input,select{font:inherit}
+    .shell{max-width:1180px;margin:0 auto;padding:28px 24px 48px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:34px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;letter-spacing:-.4px}
+    .mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#3457e5,#7c8cff);display:grid;place-items:center;color:#fff;font-size:16px;box-shadow:0 10px 24px rgba(52,87,229,.22)}
+    .status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+    .dot{width:8px;height:8px;border-radius:50%;background:#22c55e}
+
+    .search-panel{background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:28px;padding:22px;box-shadow:var(--shadow);position:sticky;top:14px;z-index:4}
+    .search-grid{display:grid;grid-template-columns:1.8fr 1fr .9fr auto;gap:12px;align-items:end}
+    .field label{display:block;color:var(--muted);font-size:12px;font-weight:700;margin:0 0 8px 4px}
+    .control{width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px 15px;outline:none;transition:.2s;color:var(--text)}
+    .control:focus{border-color:#aab7ff;box-shadow:0 0 0 4px rgba(52,87,229,.08)}
+    .toggle{display:flex;background:#f3f5f9;border-radius:14px;padding:4px;border:1px solid var(--line)}
+    .toggle button{flex:1;border:0;background:transparent;border-radius:10px;padding:10px 9px;color:var(--muted);cursor:pointer;font-weight:700;font-size:13px}
+    .toggle button.active{background:#fff;color:var(--primary);box-shadow:0 3px 10px rgba(32,41,74,.08)}
+    .search-btn{height:48px;border:0;border-radius:14px;background:var(--primary);color:#fff;font-weight:800;padding:0 22px;cursor:pointer;box-shadow:0 10px 22px rgba(52,87,229,.23)}
+    .search-btn:hover{filter:brightness(.97)}
+
+    .main{display:grid;grid-template-columns:360px 1fr;gap:22px;margin-top:22px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 12px 30px rgba(25,35,60,.05)}
+    .risk-card{padding:24px;min-height:420px}
+    .eyebrow{font-size:12px;font-weight:800;color:var(--primary);letter-spacing:.02em;margin-bottom:10px}
+    .risk-title{font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:5px}
+    .sub{color:var(--muted);font-size:13px;line-height:1.55}
+    .gauge-wrap{display:grid;place-items:center;margin:28px 0 24px}
+    .gauge{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--primary) 0 78%,#edf0f6 78% 100%);position:relative}
+    .gauge:before{content:"";position:absolute;inset:18px;background:#fff;border-radius:50%}
+    .gauge-value{position:relative;text-align:center}
+    .gauge-value strong{display:block;font-size:46px;line-height:1;font-weight:850;letter-spacing:-2px}
+    .gauge-value span{display:block;color:var(--muted);font-size:12px;margin-top:7px;font-weight:700}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{padding:8px 10px;border-radius:999px;background:#f6f7fb;border:1px solid var(--line);font-size:12px;color:#475569;font-weight:700}
+    .factor-box{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+    .factor-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin:10px 0;color:#475569}
+    .factor-row b{color:var(--text)}
+
+    .results{display:flex;flex-direction:column;gap:14px}
+    .result-head{display:flex;align-items:end;justify-content:space-between;padding:6px 4px 0}
+    .result-head h2{margin:0;font-size:20px;letter-spacing:-.4px}
+    .result-head span{font-size:12px;color:var(--muted)}
+    .course{padding:20px;display:grid;grid-template-columns:1fr auto;gap:16px;transition:.2s}
+    .course:hover{transform:translateY(-2px);box-shadow:0 16px 35px rgba(25,35,60,.08)}
+    .course-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+    .rank{width:28px;height:28px;border-radius:8px;background:var(--primary-soft);color:var(--primary);font-weight:850;font-size:12px;display:grid;place-items:center}
+    .course h3{font-size:17px;margin:0;letter-spacing:-.3px}
+    .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .tag{font-size:12px;font-weight:700;padding:7px 9px;border-radius:10px;background:#f7f8fb;color:#475569;border:1px solid var(--line)}
+    .tag.online{background:var(--green-soft);color:var(--green);border-color:#d7f4e8}
+    .tag.deadline{background:var(--orange-soft);color:var(--orange);border-color:#ffead0}
+    .reason{font-size:13px;color:var(--muted);line-height:1.6;margin-top:14px;max-width:690px}
+    .score{min-width:112px;text-align:right}
+    .score strong{display:block;font-size:28px;color:var(--primary);letter-spacing:-1px}
+    .score span{color:var(--muted);font-size:11px;font-weight:700}
+    .detail-btn{margin-top:16px;border:1px solid var(--line);background:#fff;padding:9px 11px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;color:#374151}
+    .detail-btn:hover{background:#f8fafc}
+
+    .source-strip{margin-top:20px;border:1px solid var(--line);background:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px}
+    .source-strip b{color:#374151}
+
+    .empty{display:none;padding:60px 20px;text-align:center;color:var(--muted)}
+    .empty strong{display:block;color:var(--text);font-size:20px;margin-bottom:8px}
+
+    @media(max-width:900px){
+      .search-grid{grid-template-columns:1fr 1fr}.search-btn{width:100%}.main{grid-template-columns:1fr}.risk-card{min-height:auto}.search-panel{position:static}
+    }
+    @media(max-width:620px){
+      .shell{padding:18px 14px 32px}.search-grid{grid-template-columns:1fr}.topbar{margin-bottom:20px}.status{display:none}.course{grid-template-columns:1fr}.score{text-align:left;display:flex;align-items:center;gap:8px}.score strong{font-size:22px}.risk-card{padding:20px}
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand"><div class="mark">잇</div><span>과목잇다 AI</span></div>
+      <div class="status"><span class="dot"></span><span>공개 데이터 기준 데모</span></div>
+    </div>
+
+    <section class="search-panel">
+      <div class="search-grid">
+        <div class="field">
+          <label>찾고 싶은 과목</label>
+          <input id="subject" class="control" value="고급 물리학" placeholder="예: 고급 물리학, 인공지능 수학" />
+        </div>
+        <div class="field">
+          <label>지역</label>
+          <select id="region" class="control">
+            <option>강원 횡성</option>
+            <option>강원 원주</option>
+            <option>강원 춘천</option>
+            <option>강원 강릉</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>수강 방식</label>
+          <div class="toggle" id="modeToggle">
+            <button class="active" data-mode="online">온라인 우선</button>
+            <button data-mode="all">전체</button>
+          </div>
+        </div>
+        <button class="search-btn" id="searchBtn">찾기</button>
+      </div>
+    </section>
+
+    <main class="main">
+      <section class="card risk-card">
+        <div class="eyebrow">우리 학교 개설 가능성</div>
+        <div class="risk-title" id="riskTitle">고급 물리학 미개설 위험</div>
+        <div class="sub">최근 개설 이력, 학교 규모, 교원·수요 조건을 반영한 데모 예측입니다.</div>
+
+        <div class="gauge-wrap">
+          <div class="gauge" id="gauge">
+            <div class="gauge-value">
+              <strong id="riskValue">78%</strong>
+              <span>미개설 위험</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chips">
+          <span class="chip">최근 개설 이력 부족</span>
+          <span class="chip">소수 수요 예상</span>
+          <span class="chip">교원·시간표 제약</span>
+        </div>
+
+        <div class="factor-box">
+          <div class="factor-row"><span>예측 신뢰도</span><b>높음</b></div>
+          <div class="factor-row"><span>확인 기준</span><b>다음 학기</b></div>
+          <div class="factor-row"><span>정보 최신성</span><b>확인 완료</b></div>
+        </div>
+      </section>
+
+      <section class="results">
+        <div class="result-head">
+          <h2>수강 가능한 대안</h2>
+          <span>조건 적합도 순</span>
+        </div>
+
+        <div id="courseList"></div>
+
+        <div class="empty" id="emptyState">
+          <strong>조건에 맞는 과정이 없습니다.</strong>
+          지역이나 수강 방식을 바꿔 다시 찾아보세요.
+        </div>
+      </section>
+    </main>
+
+    <div class="source-strip">
+      <span><b>검증 원칙</b> · 출처 URL, 게시일, 자격조건이 없는 과정은 추천에서 제외</span>
+      <span>신청 전 원문 확인</span>
+    </div>
+  </div>
+
+  <script>
+    const datasets = {
+      "고급 물리학": {
+        risk: 78,
+        courses: [
+          {name:"온라인 공동교육과정 · 고급 물리학", type:"온라인", day:"수요일 19:00", distance:"이동 없음", fit:92, deadline:"D-12", reason:"온라인 우선 조건과 시간이 가장 잘 맞습니다. 학년 조건이 일치하고 이동 부담이 없습니다."},
+          {name:"강원 공동교육과정 · 물리학 심화", type:"대면", day:"토요일 10:00", distance:"42 km", fit:84, deadline:"D-18", reason:"인근 지역에서 운영되는 대면 과정입니다. 토요일 수업이라 평일 시간표 충돌 가능성이 낮습니다."},
+          {name:"온라인학교 · 물리학 실험", type:"온라인", day:"목요일 20:00", distance:"이동 없음", fit:79, deadline:"D-9", reason:"완전 동일 과목은 아니지만 심화 물리 학습 대안으로 연결됩니다. 세부 이수 인정 여부는 원문 확인이 필요합니다."}
+        ]
+      },
+      "인공지능 수학": {
+        risk: 64,
+        courses: [
+          {name:"온라인 공동교육과정 · 인공지능 수학", type:"온라인", day:"화요일 19:30", distance:"이동 없음", fit:95, deadline:"D-7", reason:"희망 과목과 정확히 일치하며 온라인 수강 조건을 만족합니다. 주중 저녁 수업으로 이동이 필요 없습니다."},
+          {name:"강원 온라인학교 · 데이터과학 수학", type:"온라인", day:"목요일 18:30", distance:"이동 없음", fit:87, deadline:"D-14", reason:"AI 수학과 연계성이 높고 시간표 충돌이 적습니다. 관련 교과 인정 범위는 학교 확인이 필요합니다."},
+          {name:"공동교육과정 · 수학과 머신러닝", type:"대면", day:"토요일 13:00", distance:"31 km", fit:81, deadline:"D-21", reason:"대면이지만 심화 수학과 머신러닝을 함께 다루는 과정입니다. 이동거리 조건은 허용 범위로 계산했습니다."}
+        ]
+      }
+    };
+
+    let mode = 'online';
+
+    document.querySelectorAll('#modeToggle button').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        document.querySelectorAll('#modeToggle button').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        mode = btn.dataset.mode;
+      });
+    });
+
+    function createCourseCard(c, index){
+      return `
+        <article class="card course">
+          <div>
+            <div class="course-top">
+              <div class="rank">${index+1}</div>
+              <h3>${c.name}</h3>
+            </div>
+            <div class="meta">
+              <span class="tag ${c.type==='온라인'?'online':''}">${c.type}</span>
+              <span class="tag">${c.day}</span>
+              <span class="tag">${c.distance}</span>
+              <span class="tag deadline">신청 ${c.deadline}</span>
+            </div>
+            <div class="reason">${c.reason}</div>
+            <button class="detail-btn" onclick="alert('데모 화면입니다. 실제 서비스에서는 교육청 원문 공고를 새 창으로 엽니다.')">원문 확인</button>
+          </div>
+          <div class="score"><strong>${c.fit}%</strong><span>조건 적합도</span></div>
+        </article>`;
+    }
+
+    function render(){
+      const subjectInput = document.getElementById('subject').value.trim();
+      const normalized = Object.keys(datasets).find(k=>subjectInput.includes(k)) || '고급 물리학';
+      const data = datasets[normalized];
+      const region = document.getElementById('region').value;
+      let risk = data.risk;
+      if(region.includes('원주')) risk = Math.max(45, risk-8);
+      if(region.includes('춘천')) risk = Math.max(42, risk-10);
+      if(region.includes('강릉')) risk = Math.max(48, risk-5);
+
+      document.getElementById('riskTitle').textContent = `${subjectInput || normalized} 미개설 위험`;
+      document.getElementById('riskValue').textContent = `${risk}%`;
+      document.getElementById('gauge').style.background = `conic-gradient(var(--primary) 0 ${risk}%, #edf0f6 ${risk}% 100%)`;
+
+      let list = data.courses;
+      if(mode==='online') list = [...list].sort((a,b)=>(b.type==='온라인')-(a.type==='온라인') || b.fit-a.fit);
+      const container = document.getElementById('courseList');
+      container.innerHTML = list.map(createCourseCard).join('');
+      document.getElementById('emptyState').style.display = list.length ? 'none' : 'block';
+    }
+
+    document.getElementById('searchBtn').addEventListener('click',render);
+    document.getElementById('subject').addEventListener('keydown',e=>{if(e.key==='Enter')render()});
+    render();
+  </script>
+</body>
+</html>
